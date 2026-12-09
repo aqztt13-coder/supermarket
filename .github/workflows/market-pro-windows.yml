@@ -58,6 +58,9 @@ jobs:
       - name: Build frontend and bundled backend
         run: npm run build:desktop
 
+      - name: Smoke test built offline backend
+        run: npm run test:server-bundle
+
       - name: Verify build outputs
         shell: pwsh
         run: |
