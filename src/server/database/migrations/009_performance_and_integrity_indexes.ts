@@ -25,7 +25,7 @@ CREATE INDEX IF NOT EXISTS idx_sales_invoices_status_date
   ON sales_invoices(status, invoice_date DESC);
 
 CREATE INDEX IF NOT EXISTS idx_sales_invoices_cashier_date
-  ON sales_invoices(cashier_id, invoice_date DESC);
+  ON sales_invoices(created_by, invoice_date DESC);
 
 CREATE INDEX IF NOT EXISTS idx_sales_items_product_invoice
   ON sales_items(product_id, sales_invoice_id);

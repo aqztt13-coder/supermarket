@@ -19,9 +19,17 @@ await esbuild.build({
   format: 'esm',
   sourcemap: false,
   minify: false,
-  packages: 'external',
+  // Bundle runtime dependencies into the server artifact so it can be imported
+  // safely from app.asar.unpacked without depending on node_modules resolution.
+  // Vite is used only in development and is intentionally left external.
+  external: ['vite'],
   banner: {
-    js: '// MARKET PRO — Production Local Backend Bundle (Loopback Offline SQLite Server)\n',
+    // Preserve Node's CommonJS require() for bundled dependencies that still
+    // load built-in modules dynamically (for example dotenv -> require('fs')).
+    js: `import { createRequire as __marketProCreateRequire } from 'node:module';
+const require = __marketProCreateRequire(import.meta.url);
+// MARKET PRO — Production Local Backend Bundle (Loopback Offline SQLite Server)
+`,
   },
 });
 

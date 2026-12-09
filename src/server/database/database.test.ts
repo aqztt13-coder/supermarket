@@ -5,6 +5,7 @@ import { AuthService, AuthServiceError } from '../services/auth.service';
 import { DashboardService } from '../services/dashboard.service';
 import { StoreService } from '../services/store.service';
 import { SearchRepository } from '../repositories/search.repository';
+import path from 'node:path';
 import { assertConfinedPath } from '../config/paths';
 
 const EXPECTED_CORE_TABLES = [
@@ -52,7 +53,12 @@ const EXPECTED_CORE_TABLES = [
 test('SQLite migrations create all core tables, enforce FKs, seed 6 system roles, 8 units, and 7 expense categories, and pass integrity check', () => {
   const ctx = initializeDatabase({ driver: 'preview-memory' });
   try {
-    assert.equal(ctx.schemaVersion, 8);
+    assert.equal(ctx.schemaVersion, 10);
+
+    const cashierIndexColumns = ctx.adapter
+      .all<{ name: string | null }>("PRAGMA index_info('idx_sales_invoices_cashier_date');")
+      .map((row) => row.name);
+    assert.deepEqual(cashierIndexColumns, ['created_by', 'invoice_date']);
 
     const integrity = ctx.adapter.checkIntegrity();
     assert.equal(integrity.ok, true);
@@ -166,8 +172,9 @@ test('Initial admin setup creates admin, locks repeat setup, and authenticates s
 });
 
 test('assertConfinedPath blocks directory traversal outside local data folder', () => {
-  const safe = assertConfinedPath('/tmp/marketpro-data', 'backups/daily.sqlite');
-  assert.ok(safe.endsWith('/tmp/marketpro-data/backups/daily.sqlite'));
+  const baseDir = path.join(path.sep, 'tmp', 'marketpro-data');
+  const safe = assertConfinedPath(baseDir, path.join('backups', 'daily.sqlite'));
+  assert.equal(safe, path.resolve(baseDir, 'backups', 'daily.sqlite'));
 
   assert.throws(() => assertConfinedPath('/tmp/marketpro-data', '../secrets.txt'));
 });
