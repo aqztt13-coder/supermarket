@@ -66,3 +66,23 @@ jobs:
         run: |
           if (!(Test-Path "dist/index.html")) { throw "Frontend build output is missing." }
           if (!(Test-Path "dist-server/server.mjs")) { throw "Bundled backend output is missing." }
+
+      - name: Build Windows NSIS installer
+        run: npm run package:win
+
+      - name: Verify Windows installer
+        id: installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "dist-electron" -Filter "MARKET-PRO-Setup-*.exe" -File | Select-Object -First 1
+          if (!$installer) { throw "Windows installer was not generated." }
+          Write-Host "Generated installer: $($installer.FullName)"
+          "installer_path=$($installer.FullName)" >> $env:GITHUB_OUTPUT
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: MARKET-PRO-Setup-${{ github.run_number }}
+          path: dist-electron/MARKET-PRO-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 14
