@@ -5,6 +5,7 @@ import { AuthService, AuthServiceError } from '../services/auth.service';
 import { DashboardService } from '../services/dashboard.service';
 import { StoreService } from '../services/store.service';
 import { SearchRepository } from '../repositories/search.repository';
+import path from 'node:path';
 import { assertConfinedPath } from '../config/paths';
 
 const EXPECTED_CORE_TABLES = [
@@ -171,8 +172,9 @@ test('Initial admin setup creates admin, locks repeat setup, and authenticates s
 });
 
 test('assertConfinedPath blocks directory traversal outside local data folder', () => {
-  const safe = assertConfinedPath('/tmp/marketpro-data', 'backups/daily.sqlite');
-  assert.ok(safe.endsWith('/tmp/marketpro-data/backups/daily.sqlite'));
+  const baseDir = path.join(path.sep, 'tmp', 'marketpro-data');
+  const safe = assertConfinedPath(baseDir, path.join('backups', 'daily.sqlite'));
+  assert.equal(safe, path.join(baseDir, 'backups', 'daily.sqlite'));
 
   assert.throws(() => assertConfinedPath('/tmp/marketpro-data', '../secrets.txt'));
 });
