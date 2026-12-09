@@ -174,7 +174,7 @@ test('Initial admin setup creates admin, locks repeat setup, and authenticates s
 test('assertConfinedPath blocks directory traversal outside local data folder', () => {
   const baseDir = path.join(path.sep, 'tmp', 'marketpro-data');
   const safe = assertConfinedPath(baseDir, path.join('backups', 'daily.sqlite'));
-  assert.equal(safe, path.join(baseDir, 'backups', 'daily.sqlite'));
+  assert.equal(safe, path.resolve(baseDir, 'backups', 'daily.sqlite'));
 
   assert.throws(() => assertConfinedPath('/tmp/marketpro-data', '../secrets.txt'));
 });
