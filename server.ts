@@ -109,9 +109,13 @@ export async function startServer(
       });
       app.use(viteServer.middlewares);
     } else {
-      const distDir = path.resolve(
-        process.env.MARKET_PRO_DIST_DIR || path.resolve(__dirname, 'dist')
-      );
+      // The source entry lives in the repository root, while the bundled
+      // production entry lives one directory below it in dist-server/.
+      const defaultDistDir =
+        path.basename(__dirname).toLowerCase() === 'dist-server'
+          ? path.resolve(__dirname, '..', 'dist')
+          : path.resolve(__dirname, 'dist');
+      const distDir = path.resolve(process.env.MARKET_PRO_DIST_DIR || defaultDistDir);
       const indexPath = path.resolve(distDir, 'index.html');
 
       if (!fs.existsSync(indexPath)) {
