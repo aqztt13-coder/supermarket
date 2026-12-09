@@ -26,10 +26,10 @@ await esbuild.build({
   banner: {
     // Preserve Node's CommonJS require() for bundled dependencies that still
     // load built-in modules dynamically (for example dotenv -> require('fs')).
-    js:
-      "import { createRequire } from 'node:module';\\n" +
-      "const require = createRequire(import.meta.url);\\n" +
-      "// MARKET PRO — Production Local Backend Bundle (Loopback Offline SQLite Server)\\n",
+    js: `import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+// MARKET PRO — Production Local Backend Bundle (Loopback Offline SQLite Server)
+`,
   },
 });
 
