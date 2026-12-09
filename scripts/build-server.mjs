@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import esbuild from 'esbuild';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
+const outDir = path.resolve(rootDir, 'dist-server');
+
+fs.mkdirSync(outDir, { recursive: true });
+
+await esbuild.build({
+  entryPoints: [path.resolve(rootDir, 'server.ts')],
+  outfile: path.resolve(outDir, 'server.mjs'),
+  bundle: true,
+  platform: 'node',
+  target: 'node22',
+  format: 'esm',
+  sourcemap: false,
+  minify: false,
+  packages: 'external',
+  banner: {
+    js: '// MARKET PRO — Production Local Backend Bundle (Loopback Offline SQLite Server)\n',
+  },
+});
+
+console.log('[MarketPro] Built production backend bundle -> dist-server/server.mjs');

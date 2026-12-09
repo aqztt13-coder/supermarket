@@ -1,0 +1,51 @@
+{
+  "appId": "com.marketpro.desktop",
+  "productName": "MARKET PRO",
+  "copyright": "Copyright © 2026 MARKET PRO",
+  "directories": {
+    "output": "dist-electron",
+    "buildResources": "electron/assets"
+  },
+  "files": [
+    "dist/**/*",
+    "dist-server/**/*",
+    "electron/**/*",
+    "package.json",
+    "!data/**/*",
+    "!docs/**/*",
+    "!src/**/*",
+    "!scripts/**/*",
+    "!node_modules/@google/genai/**/*",
+    "!**/*.test.*",
+    "!**/*.map"
+  ],
+  "asar": true,
+  "asarUnpack": [
+    "dist-server/**/*",
+    "node_modules/better-sqlite3/**/*"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "electron/assets/icon.ico",
+    "artifactName": "MARKET-PRO-Setup-${version}-${arch}.${ext}",
+    "requestedExecutionLevel": "asInvoker"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": true,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MARKET PRO",
+    "uninstallDisplayName": "MARKET PRO — نظام إدارة السوبرماركت",
+    "deleteAppDataOnUninstall": false,
+    "installerIcon": "electron/assets/icon.ico",
+    "uninstallerIcon": "electron/assets/icon.ico"
+  }
+}

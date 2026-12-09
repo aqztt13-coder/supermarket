@@ -1,0 +1,6 @@
+{
+  "name": "ماركت برو — نظام إدارة السوبرماركت",
+  "description": "نظام تجاري متكامل لإدارة السوبرماركت يعمل دون اتصال بالإنترنت بواجهة عربية كاملة وقاعدة بيانات محلية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
