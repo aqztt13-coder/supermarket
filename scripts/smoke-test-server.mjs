@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -39,12 +40,25 @@ try {
   assert.ok(/<html[\s>]/i.test(html), 'The production HTML document is empty or invalid.');
 
   // A Host-header override must not reach local API or static routes.
-  const blockedResponse = await fetch(runtime.url, {
-    headers: { host: 'example.invalid' },
+  const blockedResponse = await new Promise((resolve, reject) => {
+    const request = http.get(
+      runtime.url,
+      { headers: { Host: 'example.invalid' } },
+      (response) => {
+        let body = '';
+        response.setEncoding('utf8');
+        response.on('data', (chunk) => {
+          body += chunk;
+        });
+        response.on('end', () => {
+          resolve({ statusCode: response.statusCode, body });
+        });
+      }
+    );
+    request.on('error', reject);
   });
-  assert.equal(blockedResponse.status, 403, 'External Host header was not rejected.');
-  const blockedBody = await blockedResponse.json();
-  assert.equal(blockedBody.code, 'FORBIDDEN_HOST');
+  assert.equal(blockedResponse.statusCode, 403, 'External Host header was not rejected.');
+  assert.equal(JSON.parse(blockedResponse.body).code, 'FORBIDDEN_HOST');
 
   console.log('[MarketPro] Production server bundle smoke test passed.');
   console.log('[MarketPro] Verified loopback binding, SQLite startup, static UI, and Host-header guard.');
