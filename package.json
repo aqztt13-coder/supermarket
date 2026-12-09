@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "test": "tsx --test src/shared/utils/formatters.test.ts src/server/database/database.test.ts src/server/services/catalogInventory.test.ts src/server/services/purchasing.test.ts src/server/services/sales.test.ts src/server/services/finance.test.ts src/server/services/reports.test.ts src/server/services/securityRbac.test.ts src/server/services/settingsBackupPortability.test.ts src/server/services/printingHardware.test.ts",
     "clean": "node -e \"for (const p of ['dist','dist-server','dist-electron']) require('node:fs').rmSync(p,{recursive:true,force:true})\"",
-    "lint": "tsc --noEmit"
+    "lint": "tsc --noEmit",
+    "test:server-bundle": "node scripts/smoke-test-server.mjs"
   },
   "dependencies": {
     "@fontsource/cairo": "^5.3.1",
