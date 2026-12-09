@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import type { ViteDevServer } from 'vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,7 +88,7 @@ export async function startServer(
   backupScheduler.start(60_000);
 
   let server: ReturnType<typeof app.listen> | null = null;
-  let viteServer: { close: () => Promise<void> } | null = null;
+  let viteServer: ViteDevServer | null = null;
 
   try {
     app.use('/api', createApiRouter(dbContext));
