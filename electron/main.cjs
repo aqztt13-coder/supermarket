@@ -140,6 +140,9 @@ function createMainWindow() {
   mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
     if (!isTrustedUrl(targetUrl)) event.preventDefault();
   });
+  mainWindow.webContents.on('will-redirect', (event, targetUrl) => {
+    if (!isTrustedUrl(targetUrl)) event.preventDefault();
+  });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
   mainWindow.loadURL(appOrigin).catch((error) => {
