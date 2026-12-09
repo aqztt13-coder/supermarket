@@ -1,0 +1,65 @@
+name: MARKET PRO — Windows verification
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows-verification:
+    name: Type check, tests, and desktop bundle
+    runs-on: windows-latest
+    steps:
+      - name: Check out the pull request branch
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+
+      - name: Install dependencies and regenerate bun.lock
+        run: bun install
+
+      - name: Commit the generated lockfile on this repository branch
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bun.lock
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: synchronize bun.lock for desktop build"
+            $targetBranch = if ($env:GITHUB_EVENT_NAME -eq 'pull_request') { $env:GITHUB_HEAD_REF } else { $env:GITHUB_REF_NAME }
+            git push origin "HEAD:$targetBranch"
+          } else {
+            Write-Host "bun.lock already matches package.json."
+          }
+
+      - name: TypeScript check
+        run: npm run lint
+
+      - name: Automated tests
+        run: npm test
+
+      - name: Build frontend and bundled backend
+        run: npm run build:desktop
+
+      - name: Verify build outputs
+        shell: pwsh
+        run: |
+          if (!(Test-Path "dist/index.html")) { throw "Frontend build output is missing." }
+          if (!(Test-Path "dist-server/server.mjs")) { throw "Bundled backend output is missing." }
