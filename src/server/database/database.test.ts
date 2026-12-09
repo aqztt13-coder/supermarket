@@ -52,7 +52,12 @@ const EXPECTED_CORE_TABLES = [
 test('SQLite migrations create all core tables, enforce FKs, seed 6 system roles, 8 units, and 7 expense categories, and pass integrity check', () => {
   const ctx = initializeDatabase({ driver: 'preview-memory' });
   try {
-    assert.equal(ctx.schemaVersion, 8);
+    assert.equal(ctx.schemaVersion, 10);
+
+    const cashierIndexColumns = ctx.adapter
+      .all<{ name: string | null }>("PRAGMA index_info('idx_sales_invoices_cashier_date');")
+      .map((row) => row.name);
+    assert.deepEqual(cashierIndexColumns, ['created_by', 'invoice_date']);
 
     const integrity = ctx.adapter.checkIntegrity();
     assert.equal(integrity.ok, true);
