@@ -15,7 +15,7 @@ This change repairs the existing Electron startup path while keeping the applica
 
 ## Data safety
 
-No database file, SQL migration, sales, purchasing, inventory, accounting, or historical business record is changed by this repair.
+The repair adds a database migration that rebuilds only the non-unique cashier/date performance index on the existing `sales_invoices.created_by` and `invoice_date` columns. It does not add or remove tables or columns and does not alter sales, purchasing, stock, accounting, or historical business rows. The migration runner applies each migration transactionally; existing on-disk databases receive a verified pre-migration backup before an upgrade.
 
 The Windows database directory remains:
 
