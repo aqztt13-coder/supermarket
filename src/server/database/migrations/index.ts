@@ -9,6 +9,7 @@ import { migration006RbacSecurityAudit } from './006_rbac_security_audit_enhance
 import { migration007SettingsBackupPortability } from './007_settings_backup_portability';
 import { migration008PrintingHardware } from './008_printing_hardware';
 import { migration009PerformanceAndIntegrityIndexes } from './009_performance_and_integrity_indexes';
+import { migration010RepairCashierSalesIndex } from './010_repair_cashier_sales_index';
 
 export const ALL_MIGRATIONS: MigrationDefinition[] = [
   migration001InitialSchema,
@@ -20,6 +21,7 @@ export const ALL_MIGRATIONS: MigrationDefinition[] = [
   migration007SettingsBackupPortability,
   migration008PrintingHardware,
   migration009PerformanceAndIntegrityIndexes,
+  migration010RepairCashierSalesIndex,
 ];
 
 function computeChecksum(sql: string): string {
